@@ -1,5 +1,5 @@
 {
-    "extends": "./node_modules/@tsconfig/node24/tsconfig.json",
+    "extends": "./node_modules/@tsconfig/node26/tsconfig.json",
     "compilerOptions": {
         "strict": false,
         "verbatimModuleSyntax": false,
