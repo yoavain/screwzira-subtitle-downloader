@@ -1,5 +1,7 @@
 import { TvShowIdCache } from "~src/parsers/ktuvit/tvShowIdCache";
 import { randomUUID as uuid } from "node:crypto";
+import * as fs from "node:fs";
+import * as os from "node:os";
 import path from "node:path";
 
 export const PERSISTENT_CACHE_DIR: string = path.resolve(__dirname, "..", "..", "resources", "cache", "persistent");
@@ -32,6 +34,24 @@ describe("test tvShowId cache", () => {
         const tvShowId = await tvShowIdCache.getTvShowId("TV SHOW ERROR", mockFetch);
         expect(tvShowId).toBeUndefined();
         expect(mockFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("Test - a fetched ID is saved in the given folder and survives a reload", async () => {
+        const tmpDir: string = fs.mkdtempSync(path.join(os.tmpdir(), "ktuvit-cache-test-"));
+        try {
+            const id: string = uuid();
+            const fetchOnce = jest.fn(async () => "savedId1");
+            await new TvShowIdCache(id, tmpDir).getTvShowId("TV SHOW 1", fetchOnce);
+            expect(fs.existsSync(path.join(tmpDir, id))).toBe(true);
+
+            const fetchAgain = jest.fn(async () => "otherId");
+            const reloaded = await new TvShowIdCache(id, tmpDir).getTvShowId("TV SHOW 1", fetchAgain);
+            expect(reloaded).toBe("savedId1");
+            expect(fetchAgain).not.toHaveBeenCalled();
+        }
+        finally {
+            fs.rmSync(tmpDir, { recursive: true, force: true });
+        }
     });
 
     it("Test persistence", async () => {

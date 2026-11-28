@@ -114,7 +114,7 @@ export class KtuvitParser extends CommonParser implements ParserInterface {
     }
 
     async handleEpisode(tvEpisode: TvEpisodeFileClassificationInterface): Promise<void> {
-        const { filenameNoExtension, relativePath, series, season, episode } = tvEpisode;
+        const { filenameNoExtension, relativePath, series, season, episode, seriesId: configSeriesId } = tvEpisode;
         const contextMessage = `series "${toTitleCase(series)}" season ${season} episode ${episode}`;
         this.logger.info(`Handling ${contextMessage}`);
 
@@ -126,8 +126,11 @@ export class KtuvitParser extends CommonParser implements ParserInterface {
             return;
         }
 
-        // This is wrapped with persistence cache
-        const seriesId: string = await this.tShowIdCache.getTvShowId(series, () => this.findId(tvEpisode, contextMessage, series));
+        // A configured ID wins over the cache and the search: two series can share one English name
+        if (configSeriesId) {
+            this.logger.info(`Using configured series ID ${configSeriesId} for ${contextMessage}`);
+        }
+        const seriesId: string = configSeriesId ?? await this.tShowIdCache.getTvShowId(series, () => this.findId(tvEpisode, contextMessage, series));
         if (!seriesId) {
             this.notifier.notif(`Unable to find series ID for ${contextMessage}`, NotificationType.FAILED, true);
             return;

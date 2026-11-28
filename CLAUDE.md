@@ -68,6 +68,8 @@ Instantiates all components and dispatches on mode:
    - Classify the file (movie vs. TV episode) via `Classifier`
    - Delegate to `KtuvitParser.handleMovie()` or `handleEpisode()`
 
+Config keys in `replacePairs` and `seriesIds` match the series or movie name parsed from the filename. `normalizeTitle()` (`src/stringUtils.ts`) makes both sides lowercase and turns `.`, `-`, and parentheses into spaces.
+
 Runtime data lives in `%ProgramData%\Ktuvit-Downloader\` (config JSON, log file, TV show ID cache).
 
 ### Classifier (`src/classifier.ts`)
@@ -83,14 +85,14 @@ Similarity matching uses weighted word scoring (`WORD_WEIGHTS`) to pick the best
 
 - `ParserInterface` — `handleMovie()` / `handleEpisode()`
 - `CommonParser` — base class with `findClosestMatch()` and HTTP error handling
-- `KtuvitParser extends CommonParser` — Ktuvit.me API client: login → search → get subtitles list → request download token → download file. Ktuvit intermittently returns HTTP 200 with a Hebrew error page instead of the subtitle (`isDownloadErrorPage()`); the parser never writes that page and retries with a new token, with backoff `downloadRetryDelaysMs`. Ktuvit serves each subtitle in the encoding it was uploaded in, often Windows-1255; the parser saves every download as UTF-8 with BOM via `encodeSubtitle(decodeSubtitle(body))`.
+- `KtuvitParser extends CommonParser` — Ktuvit.me API client: login → search (for a series: `seriesId` from the `seriesIds` config first, then `TvShowIdCache`, then search) → get subtitles list → request download token → download file. Ktuvit intermittently returns HTTP 200 with a Hebrew error page instead of the subtitle (`isDownloadErrorPage()`); the parser never writes that page and retries with a new token, with backoff `downloadRetryDelaysMs`. Ktuvit serves each subtitle in the encoding it was uploaded in, often Windows-1255; the parser saves every download as UTF-8 with BOM via `encodeSubtitle(decodeSubtitle(body))`.
 
 ### Key Components
 
 | File | Purpose |
 |------|---------|
 | `src/argsParser.ts` | CLI arg parsing; supports `input <path>`, `sonarr`, `quiet`, `sync` modes; `getMkvtoolnixDir()` resolves the bundled binary folder |
-| `src/config.ts` | Reads/writes JSON config; owns the `SyncConfig` type. Fields: `logLevel`, `extensions`, `replacePairs`, `languageCode`, `checkEmbeddedSubtitles`, plus sync fields (`referenceLanguages`, `splitPenaltyMs`, `maxOffsetMs`, `minSegmentEntries`, `minConfidence`) |
+| `src/config.ts` | Reads/writes JSON config; owns the `SyncConfig` type. Fields: `logLevel`, `extensions`, `replacePairs`, `seriesIds`, `languageCode`, `checkEmbeddedSubtitles`, plus sync fields (`referenceLanguages`, `splitPenaltyMs`, `maxOffsetMs`, `minSegmentEntries`, `minConfidence`) |
 | `src/singleFileHandler.ts` | Core single-file logic: subtitle-exists check → embedded-subtitle check → classify → parser dispatch |
 | `src/notifier.ts` | Windows toast notifications via SnoreToast (bundled in `dist/`) |
 | `src/logger.ts` | Winston-based logger writing to ProgramData log file |

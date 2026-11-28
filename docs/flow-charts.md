@@ -65,7 +65,11 @@ flowchart TD
 ```mermaid
 flowchart TD
     A([handleMovie / handleEpisode]) --> B[Login to ktuvit.me]
-    B --> C[Search for title]
+    B --> S{Episode with<br/>seriesIds entry?}
+    S -- Yes --> E
+    S -- No --> T{Episode with<br/>cached series ID?}
+    T -- Yes --> E
+    T -- No --> C[Search for title]
     C --> D{Results<br/>found?}
     D -- No --> D1([Notify: not found<br/>End])
     D -- Yes --> E[Get subtitles list<br/>for best match]

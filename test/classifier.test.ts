@@ -13,6 +13,26 @@ const mockLogger: LoggerInterface = new MockLogger();
 
 const mockConfig: ConfigInterface = new Config("resources/screwzira-downloader-config.json", mockLogger);
 
+describe("test classify - seriesIds override", () => {
+    const seriesIdConfig: ConfigInterface = {
+        ...new MockConfig(),
+        replaceTitleIfNeeded: (text: string): string => text,
+        getSeriesId: (series: string): string | undefined => series === "scrubs 2026" ? "D5CCEAE45E62D3A64328F63E0B2821C1" : undefined
+    };
+    const szClassifier: ClassifierInterface = new Classifier(mockLogger, seriesIdConfig);
+
+    it("sets seriesId when the parsed series name has an entry", () => {
+        const actual = szClassifier.classify("Scrubs.2026.S02E01.1080p.HDTV.x264-SYNCOPY", ".", "") as TvEpisodeFileClassificationInterface;
+        expect(actual.series).toBe("scrubs 2026");
+        expect(actual.seriesId).toBe("D5CCEAE45E62D3A64328F63E0B2821C1");
+    });
+
+    it("leaves seriesId out when the series has no entry", () => {
+        const actual = szClassifier.classify("Scrubs.S09E01.720p.HDTV.x264", ".", "");
+        expect(actual).not.toHaveProperty("seriesId");
+    });
+});
+
 describe("test classify", () => {
     it("test movie name ends with number", () => {
         const szClassifier: ClassifierInterface = new Classifier(mockLogger, mockConfig);

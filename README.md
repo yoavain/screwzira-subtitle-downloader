@@ -119,6 +119,7 @@ notification saying so.
 Configuration json file is located under the %ProgramData%\Ktuvit-Downloader folder.<br>
  * You can change the log level<br>
  * You can configure replacement pairs (useful for series name mismatch)<br>
+ * You can pin a series to its ktuvit.me page (<code>seriesIds</code>), for when two series share one name<br>
  * You can skip downloading when the MKV already contains a Hebrew subtitle track (<code>checkEmbeddedSubtitles</code>)<br>
  * You can tune subtitle sync<br>
 
@@ -128,6 +129,9 @@ Configuration json file is located under the %ProgramData%\Ktuvit-Downloader fol
 	"logLevel": "verbose",
 	"replacePairs": {
 		"The Handmaids Tale": "The Handmaid's Tale"
+	},
+	"seriesIds": {
+		"Scrubs 2026": "https://www.ktuvit.me/MovieInfo.aspx?ID=D5CCEAE45E62D3A64328F63E0B2821C1"
 	},
 	"checkEmbeddedSubtitles": false,
 	"referenceLanguages": ["fr", "en"],
@@ -141,12 +145,18 @@ Configuration json file is located under the %ProgramData%\Ktuvit-Downloader fol
 
 | Key | Default | Meaning |
 |---|---|---|
+| `replacePairs` | `{}` | Series or movie name from the filename -> the English name ktuvit.me uses |
+| `seriesIds` | `{}` | Series name from the filename -> its ktuvit.me page URL (or just the `ID=` value). Skips the name search |
 | `checkEmbeddedSubtitles` | `false` | Before downloading, skip the file if the MKV already has a Hebrew subtitle track |
 | `referenceLanguages` | `["fr", "en"]` | Reference priority for sync, for both embedded tracks and sidecar files |
 | `splitPenaltyMs` | `7000` | How much alignment a cut must recover to be worth introducing. Raise it to get fewer cuts, lower it for more |
 | `maxOffsetMs` | `180000` | Largest shift considered |
 | `minSegmentEntries` | `3` | A run shorter than this is treated as an outlier, not a real cut |
 | `minConfidence` | `0.25` | Below this, the result is still written but flagged as a weak match |
+
+In `replacePairs` and `seriesIds`, a key matches the name as it appears in the **filename**, not the folder.
+Case, dots, dashes and parentheses do not matter: `Scrubs.2026.S02E01.mkv` matches `Scrubs 2026`, `scrubs.2026`
+and `Scrubs (2026)`.
 
 </p>
 </details>

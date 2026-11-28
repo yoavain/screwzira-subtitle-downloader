@@ -8,6 +8,36 @@ export const parseId = (queryBody: string, name: string, year?: number): string 
     }
 };
 
+// Every Ktuvit ID seen so far is 32 hex digits. A strict shape rejects a series name written by mistake.
+const BARE_ID_REGEX = /^[0-9a-f]{32}$/i;
+
+/**
+ * Takes a Ktuvit ID from a config value: either the bare ID, or the page URL
+ * (`https://www.ktuvit.me/MovieInfo.aspx?ID=...`). Returns undefined when neither applies.
+ */
+export const parseIdOverride = (value: unknown): string | undefined => {
+    if (typeof value !== "string") {
+        return undefined;
+    }
+    const trimmed = value.trim();
+    if (BARE_ID_REGEX.test(trimmed)) {
+        return trimmed;
+    }
+    let url: URL;
+    try {
+        url = new URL(trimmed);
+    }
+    catch {
+        return undefined;
+    }
+    for (const [key, id] of url.searchParams) {
+        if (key.toLowerCase() === "id" && BARE_ID_REGEX.test(id)) {
+            return id;
+        }
+    }
+    return undefined;
+};
+
 export const parseSubtitles = (pageBody: string): Subtitle[] => {
     const subsSplitRegex = new RegExp("<tr>(.+?)</tr>", "mgs");
     const subtitleSections: RegExpMatchArray = pageBody.match(subsSplitRegex);

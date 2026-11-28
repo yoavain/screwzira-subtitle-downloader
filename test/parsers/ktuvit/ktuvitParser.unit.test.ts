@@ -388,6 +388,20 @@ describe("KtuvitParser error-handling (mocked fetch)", () => {
         );
     });
 
+    it("handleEpisode: uses the configured series ID and skips the search", async () => {
+        fetchSpy
+            .mockResolvedValueOnce(makeCookieResponse()) // login
+            .mockResolvedValueOnce(makeResponse(200, { // subtitles list
+                text: jest.fn().mockResolvedValue("<html>no subs</html>")
+            } as unknown as Partial<Response>));
+
+        await parser.handleEpisode({ ...EPISODE, seriesId: "configured123" });
+
+        const urls: string[] = fetchSpy.mock.calls.map(([url]) => String(url));
+        expect(urls.some((url) => url.includes("SearchPage_search"))).toBe(false);
+        expect(urls.some((url) => url.includes("SeriesID=configured123"))).toBe(true);
+    });
+
     it("handleEpisode: notifies FAILED when download identifier is empty", async () => {
         fetchSpy
             .mockResolvedValueOnce(makeCookieResponse())

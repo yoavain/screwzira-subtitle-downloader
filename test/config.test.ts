@@ -40,6 +40,38 @@ describe("Test replaceTitleIfNeeded", () => {
     it("Should return original text when no match", () => {
         expect(config.replaceTitleIfNeeded("breaking bad 2008")).toBe("breaking bad 2008");
     });
+
+    it("Should match a parsed name against a key written with parentheses", () => {
+        // A filename gives "yellowjackets 2021"; the key is "Yellowjackets (2021)"
+        expect(config.replaceTitleIfNeeded("yellowjackets 2021")).toBe("Yellowjackets");
+    });
+});
+
+describe("Test getSeriesId", () => {
+    it("Should take the ID from a series page URL", () => {
+        expect(config.getSeriesId("scrubs 2026")).toBe("D5CCEAE45E62D3A64328F63E0B2821C1");
+    });
+
+    it("Should accept a bare ID", () => {
+        expect(config.getSeriesId("scrubs 2001")).toBe("E0010292ACAAFDA1B467E0171135E788");
+    });
+
+    it("Should match the key in any of its written forms", () => {
+        expect(config.getSeriesId("Scrubs.2026")).toBe("D5CCEAE45E62D3A64328F63E0B2821C1");
+        expect(config.getSeriesId("Scrubs (2026)")).toBe("D5CCEAE45E62D3A64328F63E0B2821C1");
+    });
+
+    it("Should return undefined for a series with no entry", () => {
+        expect(config.getSeriesId("scrubs")).toBeUndefined();
+    });
+
+    it("Should drop an entry with no ID and log a warning", () => {
+        const logger = new MockLogger();
+        const warnSpy = jest.spyOn(logger, "warn");
+        const c = new Config(CONFIG_FILE, logger);
+        expect(c.getSeriesId("broken show")).toBeUndefined();
+        expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining("broken show"));
+    });
 });
 
 describe("Test sync-related config methods", () => {
