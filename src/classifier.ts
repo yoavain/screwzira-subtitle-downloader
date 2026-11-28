@@ -64,6 +64,8 @@ export interface TvEpisodeFileClassificationInterface extends FileClassification
     series: string;
     season: number;
     episode: number;
+    /** Ktuvit series ID from the `seriesIds` config. When set, no cache or search is needed. */
+    seriesId?: string;
 }
 
 export interface CommonWordsInSentenceResponseInterface {
@@ -128,13 +130,17 @@ export class Classifier implements ClassifierInterface {
         const episodeMatch: RegExpExecArray = episodeRegex.exec(filenameNoExtension);
         if (episodeMatch?.length >= 3 && episodeMatch[1] && episodeMatch[2] && episodeMatch[3]) {
             this.logger.verbose(`Classification match episode: ${JSON.stringify(episodeMatch)}`);
+            const parsedSeries: string = cleanText(episodeMatch[1]);
+            const series: string = this.config.replaceTitleIfNeeded(parsedSeries);
+            const seriesId: string | undefined = this.config.getSeriesId(parsedSeries) ?? this.config.getSeriesId(series);
             return {
                 filenameNoExtension,
                 relativePath,
                 type: FileClassification.EPISODE,
-                series: this.config.replaceTitleIfNeeded(cleanText(episodeMatch[1])),
+                series,
                 season: Number(episodeMatch[2]),
-                episode: Number(episodeMatch[3])
+                episode: Number(episodeMatch[3]),
+                ...(seriesId && { seriesId })
             };
         }
         else {

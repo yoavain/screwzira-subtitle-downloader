@@ -8,10 +8,14 @@ export class TvShowIdCache {
     private readonly logger: LoggerInterface;
 
     constructor(id: string, cacheDir: string, logger?: LoggerInterface) {
-        const cache = new FlatCache();
-        cache.load(id, cacheDir);
-        this.cache = cache;
         this.logger = logger;
+        // The location must go to the constructor. load(id, dir) only reads from that path:
+        // save() would still write to the default "<cwd>/.cache/cache1".
+        const cache = new FlatCache({ cacheId: id, cacheDir });
+        // FlatCache reports a failed load or save only as an event
+        cache.on("error", (error: unknown) => this.logger?.warn(`TvShowIdCache error: ${error}`));
+        cache.load();
+        this.cache = cache;
         this.logger?.info(`Initialized TvShowIdCache with id ${id} and cache dir ${cacheDir}`);
     }
 

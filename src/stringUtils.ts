@@ -5,6 +5,17 @@ export const cleanText = (text: string): string => {
         .trim();
 };
 
+/**
+ * The form a config key and a parsed title share, so that `Scrubs.2026`, `Scrubs 2026`
+ * and `Scrubs (2026)` all name the same entry.
+ */
+export const normalizeTitle = (text: string): string => {
+    return cleanText(text)
+        .replace(/[()]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+};
+
 export const splitText = (text: string): string[] => {
     return text.split(" ");
 };

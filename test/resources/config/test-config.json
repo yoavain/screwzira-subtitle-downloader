@@ -1,10 +1,6 @@
 {
     "logLevel": "debug",
-    "extensions": [
-        "mkv",
-        "mp4",
-        "avi"
-    ],
+    "extensions": ["mkv", "mp4", "avi"],
     "replacePairs": {
         "the handmaids tale": "the handmaid's tale",
         "greys anatomy": "grey's anatomy",
@@ -30,6 +26,11 @@
         "extraordinary 2023": "extraordinary",
         "quantum leap 2022": "quantum leap",
         "Yellowjackets (2021)": "Yellowjackets"
+    },
+    "seriesIds": {
+        "Scrubs (2026)": "https://www.ktuvit.me/MovieInfo.aspx?ID=D5CCEAE45E62D3A64328F63E0B2821C1",
+        "scrubs.2001": "E0010292ACAAFDA1B467E0171135E788",
+        "broken show": "https://www.ktuvit.me/MovieInfo.aspx"
     },
     "languageCode": "heb"
 }

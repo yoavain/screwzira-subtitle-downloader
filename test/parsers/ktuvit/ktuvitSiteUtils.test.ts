@@ -1,4 +1,4 @@
-import { isDownloadErrorPage, parseDownloadIdentifier, parseId, parseSubtitles } from "~src/parsers/ktuvit/ktuvitSiteUtils";
+import { isDownloadErrorPage, parseDownloadIdentifier, parseId, parseIdOverride, parseSubtitles } from "~src/parsers/ktuvit/ktuvitSiteUtils";
 import { readFile } from "node:fs/promises";
 import * as path from "node:path";
 import type { Subtitle } from "~src/parsers/commonParser";
@@ -68,5 +68,31 @@ describe("Test ktuvit site utils", () => {
             const subtitle = `1\r\n00:00:01,000 --> 00:00:02,000\r\nהבקשה לא נמצאה\r\n\r\n${"2\r\n00:00:03,000 --> 00:00:04,000\r\nטקסט\r\n\r\n".repeat(50)}`;
             expect(isDownloadErrorPage(Buffer.from(subtitle))).toBe(false);
         });
+    });
+});
+
+describe("parseIdOverride", () => {
+    const ID = "D5CCEAE45E62D3A64328F63E0B2821C1";
+
+    it.each([
+        ["a bare ID", ID],
+        ["a bare ID with spaces around it", `  ${ID}  `],
+        ["the series page URL", `https://www.ktuvit.me/MovieInfo.aspx?ID=${ID}`],
+        ["a URL with a lowercase parameter name", `https://www.ktuvit.me/MovieInfo.aspx?id=${ID}`],
+        ["a URL with other parameters", `https://www.ktuvit.me/MovieInfo.aspx?tab=1&ID=${ID}`]
+    ])("takes the ID from %s", (_label, value) => {
+        expect(parseIdOverride(value)).toBe(ID);
+    });
+
+    it.each([
+        ["a URL with no ID parameter", "https://www.ktuvit.me/MovieInfo.aspx"],
+        ["a URL with an empty ID", "https://www.ktuvit.me/MovieInfo.aspx?ID="],
+        ["text that is neither an ID nor a URL", "scrubs 2026"],
+        ["a word that is not an ID", "Scrubs"],
+        ["a URL whose ID has the wrong shape", "https://www.ktuvit.me/MovieInfo.aspx?ID=Scrubs"],
+        ["an empty string", ""],
+        ["a non-string value", 42]
+    ])("returns undefined for %s", (_label, value) => {
+        expect(parseIdOverride(value)).toBeUndefined();
     });
 });
