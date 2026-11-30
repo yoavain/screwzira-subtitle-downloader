@@ -8,10 +8,17 @@ on:
     tags:
       - '*.*.*'
 
+permissions:
+  contents: read
+
 jobs:
   build:
 
     runs-on: windows-latest
+
+    # contents: write for the Release step, which runs on tags only.
+    permissions:
+      contents: write
 
     strategy:
       matrix:
