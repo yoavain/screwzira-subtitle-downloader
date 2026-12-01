@@ -4,10 +4,15 @@ require("dotenv").config({ quiet: true });
 import webpack from "webpack";
 import CopyWebpackPlugin from "copy-webpack-plugin";
 import path from "node:path";
+import { randomBytes } from "node:crypto";
+import { mask } from "./src/credentials";
 
 if (!process.env.KTUVIT_EMAIL || !process.env.KTUVIT_PASSWORD) {
     throw new Error("Missing Ktuvit credentials");
 }
+
+// A new key for every build
+const credentialsKey: string = randomBytes(32).toString("base64");
 
 export const baseConfig: webpack.Configuration = {
     mode: "production",
@@ -46,8 +51,9 @@ export const baseConfig: webpack.Configuration = {
     },
     plugins: [
         new webpack.DefinePlugin({
-            KTUVIT_EMAIL: JSON.stringify(process.env.KTUVIT_EMAIL),
-            KTUVIT_PASSWORD: JSON.stringify(process.env.KTUVIT_PASSWORD)
+            KTUVIT_KEY: JSON.stringify(credentialsKey),
+            KTUVIT_EMAIL: JSON.stringify(mask(process.env.KTUVIT_EMAIL, credentialsKey)),
+            KTUVIT_PASSWORD: JSON.stringify(mask(process.env.KTUVIT_PASSWORD, credentialsKey))
         }),
         new webpack.IgnorePlugin({ resourceRegExp: /\.(css|less)$/ }),
         new CopyWebpackPlugin({
