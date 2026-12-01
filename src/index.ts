@@ -5,6 +5,7 @@ import { Logger } from "~src/logger";
 import type { NotifierInterface } from "~src/notifier";
 import { NotificationType, Notifier } from "~src/notifier";
 import { Config } from "~src/config";
+import { unmask } from "~src/credentials";
 import type { ClassifierInterface } from "~src/classifier";
 import { Classifier } from "~src/classifier";
 import { KtuvitParser } from "~src/parsers/ktuvit/ktuvitParser";
@@ -44,7 +45,7 @@ const cacheFolder: string = path.resolve(process.env.ProgramData, PROGRAM_NAME, 
 const tvShowIdCache: TvShowIdCache = new TvShowIdCache(PROGRAM_TV_SHOW_ID_CACHE_NAME, cacheFolder, logger);
 
 // Ktuvit parser
-const ktuvitParser: ParserInterface = new KtuvitParser(KTUVIT_EMAIL, KTUVIT_PASSWORD, logger, notifier, classifier, tvShowIdCache);
+const ktuvitParser: ParserInterface = new KtuvitParser(unmask(KTUVIT_EMAIL, KTUVIT_KEY), unmask(KTUVIT_PASSWORD, KTUVIT_KEY), logger, notifier, classifier, tvShowIdCache);
 
 const mkvExtractor = new MkvExtractor(argsParser.getMkvtoolnixDir(), logger);
 
