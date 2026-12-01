@@ -52,6 +52,8 @@ export const baseConfig: webpack.Configuration = {
         new webpack.IgnorePlugin({ resourceRegExp: /\.(css|less)$/ }),
         new CopyWebpackPlugin({
             patterns: [
+                // node-notifier 12.1.0 ships an unsigned snoretoast-x64.exe (SnoreToast 0.9.1, KDE build). Accepted risk,
+                // as are the Snyk "Review recommended" ratings of growly and is-inside-container (inactivity only)
                 {
                     from: "node_modules/node-notifier/vendor/snoreToast/snoretoast-x64.exe",
                     to: "../dist/snoretoast-x64.exe",
