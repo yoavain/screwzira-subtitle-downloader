@@ -179,7 +179,7 @@ One-off and utility scripts live in `scripts/`. Conventions:
 
 ## Test Structure
 
-Tests live in `test/` and mirror `src/`. Mocks are in `test/mocks/` (exported via `test/mocks/index.ts`) and provide stub implementations of `logger`, `notifier`, `config`, and the main `index` module. Coverage is collected for all `src/**/*.ts` except `src/index.ts`.
+Tests live in `test/` and mirror `src/`. Mocks are in `test/mocks/` (exported via `test/mocks/index.ts`) and provide stub implementations of `logger`, `notifier`, `config`, and the main `index` module. Coverage is collected for all `src/**/*.ts` except `src/index.ts`. `jest.config.ts` maps `node-notifier` to `test/mocks/nodeNotifier.ts`, because the package is ESM-only and Jest cannot `require()` it without `--experimental-vm-modules`.
 
 Sync tests live in `test/sync/`. See [`docs/testing-sync.md`](docs/testing-sync.md) for the fixture corpus and how to add a case.
 

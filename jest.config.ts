@@ -16,7 +16,8 @@ const config: Config.InitialOptions = {
     moduleNameMapper: {
         "^~src/(.*)": "<rootDir>/src/$1",
         "^~test/(.*)": "<rootDir>/test/$1",
-        "^~resources/(.*)": "<rootDir>/resources/$1"
+        "^~resources/(.*)": "<rootDir>/resources/$1",
+        "^node-notifier$": "<rootDir>/test/mocks/nodeNotifier.ts"
     },
     collectCoverage: true,
     coverageDirectory: "coverage",

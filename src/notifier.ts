@@ -1,11 +1,8 @@
-import type { NodeNotifier } from "node-notifier";
-import notifier from "node-notifier";
+import { WindowsToaster } from "node-notifier";
 import * as path from "node:path";
 import { execFile } from "node:child_process";
 import type { LoggerInterface } from "~src/logger";
 import { PROGRAM_TITLE } from "~src/commonConsts";
-
-const WindowsToaster = notifier.WindowsToaster;
 
 interface ToastNotification {
     title: string;
@@ -44,13 +41,12 @@ export interface NotifierInterface {
 
 export class Notifier implements NotifierInterface {
     private readonly logger: LoggerInterface;
-    private readonly notifier: NodeNotifier;
+    private readonly notifier: WindowsToaster;
 
     constructor(logger: LoggerInterface, snoreToastPath: string, quiet: boolean) {
         this.logger = logger;
         if (!quiet) {
             this.logger.debug(`snoreToastPath: ${snoreToastPath}`);
-            // @ts-ignore
             this.notifier = new WindowsToaster({ withFallback: false, customPath: snoreToastPath });
             this.notifier.on("log", () => {
                 const file = this.logger.getLogFileLocation();
