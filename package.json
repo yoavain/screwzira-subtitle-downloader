@@ -70,7 +70,7 @@
         "lint-staged": "17.6.3",
         "mkdirp": "3.0.1",
         "postject": "1.0.0-alpha.6",
-        "prettier": "3.10.1",
+        "prettier": "3.10.2",
         "rimraf": "6.1.4",
         "ts-jest": "29.4.15",
         "ts-loader": "9.6.2",
