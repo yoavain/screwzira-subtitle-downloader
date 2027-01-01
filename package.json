@@ -51,7 +51,7 @@
         "@types/node": "26.6.12",
         "@typescript-eslint/eslint-plugin": "8.76.0",
         "@typescript-eslint/parser": "8.76.0",
-        "@typescript/native": "npm:typescript@7.0.2",
+        "@typescript/native": "npm:typescript@7.1.2",
         "copy-webpack-plugin": "14.0.0",
         "cross-env": "10.1.0",
         "cross-spawn": "7.1.2",
@@ -60,7 +60,7 @@
         "eslint-import-resolver-typescript": "4.4.6",
         "eslint-plugin-import-x": "4.20.3",
         "eslint-plugin-jasmine": "4.2.2",
-        "eslint-plugin-jest": "29.18.1",
+        "eslint-plugin-jest": "29.18.2",
         "eslint-plugin-n": "18.6.0",
         "eslint-plugin-security": "4.2.1",
         "eslint-plugin-unicorn": "81.0.2",
@@ -77,7 +77,7 @@
         "ts-node": "10.9.2",
         "typescript": "npm:@typescript/typescript6@6.0.2",
         "typescript-eslint": "8.76.0",
-        "webpack": "5.113.0",
+        "webpack": "5.114.1",
         "webpack-cli": "7.3.3"
     },
     "overrides": {
